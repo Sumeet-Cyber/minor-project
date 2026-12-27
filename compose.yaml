@@ -1,10 +1,12 @@
 services:
   ml:
     build: .
+    restart: unless-stopped
     environment:
       MODE: ${MODE:-replay}
       SERVERS: ${SERVERS:-server1,server2,server3}
       EPOCHS: ${EPOCHS:-20}
+      PROMETHEUS_URL: ${PROMETHEUS_URL:-http://prometheus:9090}
     volumes:
       - ./models:/app/models
     ports:
@@ -18,9 +20,14 @@ services:
     ports:
       - '127.0.0.1:9090:9090'
   grafana:
+    restart: unless-stopped
     image: grafana/grafana:11.3.1
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-change-me-local}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD in .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_EXPLORE_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/monitor.json
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

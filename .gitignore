@@ -40,3 +40,7 @@ build/
 dist/
 *.egg-info/
 
+# Secrets
+mini-control-node.pem
+
+# extra files
